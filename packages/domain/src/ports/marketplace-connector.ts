@@ -14,6 +14,12 @@ import type {
   MarketplaceStockPushResult,
   MarketplaceWebhookEvent,
 } from './marketplace-connector-types';
+import type {
+  MarketplaceOpenOrdersPage,
+  MarketplaceOrderSnapshot,
+  MarketplaceShipmentResult,
+  MarketplaceShipmentTarget,
+} from './marketplace-order-types';
 
 export type {
   MarketplaceLocationStockTarget,
@@ -90,4 +96,22 @@ export interface MarketplaceConnector {
     ctx: MarketplaceConnectorContext,
     input: MarketplaceStockPushInput
   ): Promise<MarketplaceStockPushResult>;
+
+  /** Order methods (RFC 08 row 15); absent → manual Seller Center path. */
+  getOrderSnapshots?(
+    ctx: MarketplaceConnectorContext,
+    ids: readonly string[]
+  ): Promise<readonly MarketplaceOrderSnapshot[]>;
+  listOpenOrders?(
+    ctx: MarketplaceConnectorContext,
+    cursor: string | null
+  ): Promise<MarketplaceOpenOrdersPage>;
+  arrangeShipment?(
+    ctx: MarketplaceConnectorContext,
+    pkg: MarketplaceShipmentTarget
+  ): Promise<MarketplaceShipmentResult>;
+  getShippingDocument?(
+    ctx: MarketplaceConnectorContext,
+    pkg: MarketplaceShipmentTarget
+  ): Promise<MarketplaceShipmentResult>;
 }
