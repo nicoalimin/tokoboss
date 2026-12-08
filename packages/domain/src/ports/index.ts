@@ -5,3 +5,4 @@ export * from './event-publisher';
 export * from './storage';
 export * from './marketplace-connector-types';
 export * from './marketplace-connector';
+export * from './marketplace-order-types';
