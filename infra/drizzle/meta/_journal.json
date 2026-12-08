@@ -169,6 +169,13 @@
       "when": 1790600000000,
       "tag": "0024_inventory_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1790700000000,
+      "tag": "0025_inbound_events_not_in_scope",
+      "breakpoints": true
     }
   ]
 }
