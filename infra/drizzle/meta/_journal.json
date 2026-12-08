@@ -190,6 +190,13 @@
       "when": 1790900000000,
       "tag": "0027_order_baskets",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1791000000000,
+      "tag": "0028_order_stock_effects",
+      "breakpoints": true
     }
   ]
 }
