@@ -5,7 +5,6 @@ import {
   integer,
   jsonb,
   pgTable,
-  relations,
   text,
   timestamp,
   uniqueIndex,
@@ -290,62 +289,6 @@ export const catalogRecommendationStates = pgTable(
   ]
 );
 
-export const catalogWarehouseTransfers = pgTable(
-  'catalog_warehouse_transfers',
-  {
-    id: uuidPk('id').default(sql`gen_random_uuid()`),
-    workspaceId: uuid('workspace_id').notNull(),
-    sourceWarehouseId: uuid('source_warehouse_id').notNull(),
-    destinationWarehouseId: uuid('destination_warehouse_id').notNull(),
-    referenceCode: text('reference_code').notNull(),
-    status: text('status')
-      .notNull()
-      .default('draft')
-      .$type<'draft' | 'sent' | 'received' | 'cancelled'>(),
-    version: integer('version').notNull().default(1),
-    ...utcTimestamps(),
-  },
-  (t) => [
-    index('catalog_transfers_workspace_source_idx').on(
-      t.workspaceId,
-      t.sourceWarehouseId
-    ),
-    index('catalog_transfers_workspace_dest_idx').on(
-      t.workspaceId,
-      t.destinationWarehouseId
-    ),
-    index('catalog_transfers_workspace_status_idx').on(t.workspaceId, t.status),
-  ]
-);
-
-export const catalogTransferItems = pgTable(
-  'catalog_transfer_items',
-  {
-    id: uuidPk('id').default(sql`gen_random_uuid()`),
-    transferId: uuid('transfer_id').notNull(),
-    variantId: uuid('variant_id').notNull(),
-    quantityRequested: integer('quantity_requested').notNull().default(0),
-    quantitySent: integer('quantity_sent').notNull().default(0),
-    quantityReceived: integer('quantity_received').notNull().default(0),
-    quantityDamaged: integer('quantity_damaged').notNull().default(0),
-    quantityCancelled: integer('quantity_cancelled').notNull().default(0),
-    version: integer('version').notNull().default(1),
-    ...utcTimestamps(),
-  },
-  (t) => [
-    index('catalog_transfer_items_transfer_idx').on(t.transferId),
-    index('catalog_transfer_items_variant_idx').on(t.variantId),
-  ]
-);
-
-export const catalogWarehouseTransferItemRelations = relations(
-  catalogWarehouseTransfers,
-  ({ many }) => {
-    return {
-      items: many(catalogTransferItems),
-    };
-  }
-);
 export type CatalogProductRow = typeof catalogProducts.$inferSelect;
 export type NewCatalogProductRow = typeof catalogProducts.$inferInsert;
 export type CatalogVariantRow = typeof catalogVariants.$inferSelect;
@@ -362,6 +305,3 @@ export type CatalogRecommendationStateRow =
   typeof catalogRecommendationStates.$inferSelect;
 export type NewCatalogRecommendationStateRow =
   typeof catalogRecommendationStates.$inferInsert;
-export type CatalogWarehouseTransferRow =
-  typeof catalogWarehouseTransfers.$inferSelect;
-export type CatalogTransferItemRow = typeof catalogTransferItems.$inferSelect;
