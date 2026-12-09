@@ -18,7 +18,10 @@ export type InventorySyncTrigger =
   | 'stock_count_post'
   | 'config_change'
   | 'manual_retry'
-  | 'location_link';
+  | 'location_link'
+  | 'order_reserve'
+  | 'order_release'
+  | 'order_dispatch';
 
 export type InventorySyncOutcome =
   'synced' | 'needs_attention' | 'skipped_stale';
