@@ -24,6 +24,9 @@ export interface ConnectionRecord extends ConnectionView {
   removedAt: Date | null;
   importJobId: string | null;
   initialImportCursor?: InitialImportCursor | null;
+  /** Admin opt-in to order accounting (RFC 08 D3, D6); null until stamped. */
+  orderAccountingCutoverAt?: Date | null;
+  orderAccountingCutoverBy?: string | null;
   version: number;
 }
 
