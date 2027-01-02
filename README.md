@@ -1,126 +1,54 @@
 # TokoBoss
 
-TokoBoss is an inventory-first ERP for Indonesian MSMEs and SMEs selling through marketplaces and other channels. Every workflow should be understandable without ERP training: use familiar Indonesian terms, show the next action clearly, and keep advanced controls out of the default path.
+TokoBoss is a sophisticated e-commerce platform built with Next.js 15, Expo, Drizzle ORM + Neon Postgres.
 
-## Monorepo Structure
+## Stack
 
-This is a TypeScript monorepo managed with pnpm workspaces, following the architecture defined in RFC 01.
+- **Frontend**: Next.js 15 App Router (TypeScript)
+- **Mobile**: Expo
+- **Database**: Drizzle ORM + Neon Postgres (planned)
+
+## Workspace Structure
 
 ```
-tokoboss/
-├── web/              # Next.js 15 App Router web application
-├── mobile/           # Expo Router mobile application (React Native)
-├── infra/            # Infrastructure configuration
-│   ├── vercel/       # Vercel deployment config (stub)
-│   ├── neon/         # Neon Postgres setup (stub)
-│   ├── drizzle/      # Drizzle ORM migrations (stub)
-│   ├── observability/# Logging & monitoring (stub)
-│   └── scripts/      # Deployment scripts (stub)
-├── packages/         # Shared packages (RFC 01 architecture)
-│   ├── domain/       # Domain models & business logic (stub)
-│   ├── application/  # Application services & use cases (stub)
-│   ├── contracts/    # Shared TypeScript types (stub)
-│   ├── database/     # Database access layer (stub)
-│   ├── integrations/ # Third-party integrations (stub)
-│   ├── auth/         # Auth utilities (stub)
-│   ├── design-tokens/# Design system tokens (stub)
-│   └── config/       # Shared configuration (stub)
-└── ...               # Root configuration files
+web/          # Next.js web application
+mobile/       # React Native mobile application
+infra/        # Infrastructure and database migrations
+packages/     # Shared libraries and packages
 ```
 
-## Getting Started
-
-### Prerequisites
-
-- Node.js >= 22.0.0
-- pnpm >= 10.0.0
-
-### Installation
-
-From a clean checkout, install all dependencies:
+## Commands
 
 ```bash
-pnpm install
+pnpm install               # Install all workspaces
+pnpm typecheck             # Run TypeScript checks
+pnpm lint                  # Run linters
+pnpm --filter <pkg> typecheck  # Run scoped typecheck (e.g. @tokoboss/config)
 ```
 
-This will install dependencies for all workspaces (web, mobile, and packages).
+## Rebase Policy
 
-## Development
+Feature branches must rebase onto `origin/main`, never merge `main` into the branch.
 
-### Web Application
+1. `git fetch origin main`
+2. `git rebase origin/main`
+3. Resolve conflicts
+4. `pnpm install` (fix lockfile)
+5. `pnpm typecheck`
+6. `git push --force-with-lease`
 
-Start the Next.js development server:
+For package.json or pnpm-lock.yaml conflicts, keep union of dependencies and re-run `pnpm install`.
 
-```bash
-pnpm dev
-```
+## Migration Rebase Rule (Drizzle / Neon)
 
-The web application will be available at http://localhost:3000
+Migrations in `infra/drizzle/` are strictly ordered.
 
-### Mobile Application
+When a rebase onto `main` produces migration conflicts:
 
-Start the Expo development server:
+1. **Never renumber `main`.** Already-merged migrations on `main` are immutable.
+2. **Branch migrations always move after `main`.** Find max sequence on `main`, then renumber every branch-only migration to `max+1, max+2, ...` in original creation order.
+3. **Rename files + fix metadata:** rename the `NNNN_*.sql` files, update `meta/_journal.json` entries (filename + idx), and fix any references in code/docs/down-migrations.
+4. **Resolve the rebase:** `git add` the renamed files, `git rm` the old conflicting paths if still staged, then `git rebase --continue`.
+5. **Verify:** `pnpm --filter @tokoboss/database typecheck` and confirm `ls infra/drizzle/*.sql` is gap-free with no duplicates vs `origin/main`.
 
-```bash
-cd mobile
-pnpm start
-```
-
-Follow the Expo CLI prompts to open the app on iOS, Android, or web.
-
-Note: Mobile is currently a stub placeholder for future development.
-
-## Available Scripts
-
-Run from the root directory:
-
-- `pnpm dev` - Start web development server
-- `pnpm build` - Build all workspaces
-- `pnpm lint` - Lint all workspaces
-- `pnpm typecheck` - Type-check all workspaces
-- `pnpm test` - Run tests across all workspaces
-- `pnpm format` - Format all code with Prettier
-- `pnpm format:check` - Check code formatting
-
-## Workspace Ownership
-
-### Primary Workspaces
-
-- **web/** - Web frontend team
-- **mobile/** - Mobile team (future)
-- **infra/** - DevOps/Platform team
-
-### Shared Packages (packages/)
-
-- **domain/** - Backend team (business logic)
-- **application/** - Backend team (use cases)
-- **contracts/** - Shared across teams (types & interfaces)
-- **database/** - Backend team (data access)
-- **integrations/** - Backend team (3rd party APIs)
-- **auth/** - Backend team (authentication)
-- **design-tokens/** - Design team
-- **config/** - Platform team
-
-## Technology Stack
-
-- **Language**: TypeScript 5.7+
-- **Package Manager**: pnpm 10+
-- **Web Framework**: Next.js 15 (App Router)
-- **Mobile Framework**: Expo Router (React Native)
-- **Formatting**: Prettier
-- **Type Checking**: TypeScript strict mode
-
-## Next Steps
-
-Most packages are currently stubs. See Linear issue UTA-8 for full package implementation.
-
-## Contributing
-
-1. Create a feature branch from `main`
-2. Make your changes
-3. Ensure `pnpm lint` and `pnpm typecheck` pass
-4. Open a pull request
-
-## License
-
-Proprietary - All rights reserved
+Example: `main` ends at `0003_...`, branch adds `0003_...` + `0004_...` → renumber branch files to `0004_...` + `0005_...`.
